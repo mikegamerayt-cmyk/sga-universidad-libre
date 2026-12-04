@@ -1,0 +1,174 @@
+@startuml diagrama_clases
+' SGA - Sistema de Gestión Académica | Universidad Libre
+' Generar PNG:  extensión PlantUML de VS Code (Alt+D) o  plantuml diagramas/diagrama_clases.puml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #2E7D32
+  ArrowColor #333333
+}
+title SGA — Diagrama de clases
+
+package modelos {
+  abstract class Persona {
+    - __id_persona: str
+    - __nombre: str
+    - __email: str
+    + get_id(): str
+    + get_nombre(): str
+    + get_email(): str
+    + set_id(id_persona: str): None
+    + set_nombre(nombre: str): None
+    + set_email(email: str): None
+    + datos_basicos(): str
+    + {abstract} get_rol(): str
+    + {abstract} mostrar_info(): str
+  }
+
+  class Estudiante {
+    - __codigo: str
+    - __programa: str
+    - __promedio: float
+    + get_codigo(): str
+    + get_programa(): str
+    + get_promedio(): float
+    + set_codigo(codigo: str): None
+    + set_programa(programa: str): None
+    + set_promedio(promedio: float): None
+    + get_rol(): str
+    + mostrar_info(): str
+  }
+
+  class Docente {
+    - __especialidad: str
+    - __titulo: str
+    - __cursos: list[Curso]
+    + get_especialidad(): str
+    + get_titulo(): str
+    + get_cursos(): list
+    + set_especialidad(especialidad: str): None
+    + set_titulo(titulo: str): None
+    + agregar_curso(curso: Curso): None
+    + quitar_curso(curso: Curso): None
+    + get_rol(): str
+    + mostrar_info(): str
+  }
+
+  class Curso {
+    - __codigo: str
+    - __nombre: str
+    - __creditos: int
+    - __cupo_maximo: int
+    - __docente: Docente
+    + get_codigo(): str
+    + get_nombre(): str
+    + get_creditos(): int
+    + get_cupo_maximo(): int
+    + get_docente(): Docente
+    + set_creditos(creditos: int): None
+    + set_cupo_maximo(cupo: int): None
+    + asignar_docente(docente: Docente): None
+    + quitar_docente(): None
+    + mostrar_info(): str
+  }
+
+  class Matricula {
+    - __id_matricula: int
+    - __estudiante: Estudiante
+    - __curso: Curso
+    - __calificaciones: list[Calificacion]
+    + get_id(): int
+    + get_estudiante(): Estudiante
+    + get_curso(): Curso
+    + get_codigo_curso(): str
+    + get_calificaciones(): tuple
+    + agregar_calificacion(actividad: str, nota: float): Calificacion
+    + promedio(): float
+    + mostrar_info(): str
+  }
+
+  class Calificacion {
+    - __actividad: str
+    - __nota: float
+    + get_actividad(): str
+    + get_nota(): float
+    + set_actividad(actividad: str): None
+    + set_nota(nota: float): None
+    + mostrar_info(): str
+  }
+}
+
+package servicios {
+  class GestorEstudiantes {
+    - __estudiantes: list[Estudiante]
+    - __repositorio: EstudianteRepositorio
+    + cargar(): None
+    + registrar(estudiante: Estudiante): None
+    + buscar(id_estudiante: str): Estudiante
+    + listar(): list
+    + eliminar(id_estudiante: str): bool
+    + cantidad(): int
+  }
+
+  class GestorDocentes {
+    - __docentes: list[Docente]
+    - __repositorio: DocenteRepositorio
+    + registrar(docente: Docente): None
+    + buscar(id_docente: str): Docente
+    + listar(): list
+    + eliminar(id_docente: str): bool
+  }
+
+  class GestorCursos {
+    - __cursos: list[Curso]
+    - __matriculas: list[Matricula]
+    + crear_curso(curso: Curso): None
+    + buscar_curso(codigo: str): Curso
+    + asignar_docente(codigo: str, docente: Docente): Curso
+    + matricular(estudiante: Estudiante, codigo: str): Matricula
+    + registrar_calificacion(id_est, codigo, actividad, nota): Calificacion
+    + cancelar_matricula(id_est: str, codigo: str): bool
+    + actualizar_promedio(estudiante: Estudiante): float
+  }
+
+  class EstudianteRepositorio <<MySQL>> {
+    + guardar(est: Estudiante): None
+    + buscar_por_id(id_est: str): Estudiante
+    + listar_todos(): list
+    + eliminar(id_est: str): None
+  }
+  class DocenteRepositorio <<MySQL>>
+  class CursoRepositorio <<MySQL>>
+  class MatriculaRepositorio <<MySQL>>
+}
+
+' ---------------- HERENCIA (es un)
+Persona <|-- Estudiante
+Persona <|-- Docente
+
+' ---------------- ASOCIACIÓN (usa a)
+Docente "0..1" -- "*" Curso : dicta >
+
+' ---------------- Muchos a muchos vía Matricula
+Estudiante "1" -- "*" Matricula : se matricula >
+Curso "1" -- "*" Matricula : tiene >
+
+' ---------------- COMPOSICIÓN (parte de)
+Matricula "1" *-- "*" Calificacion : contiene
+
+' ---------------- AGREGACIÓN (contiene, débil)
+GestorEstudiantes "1" o-- "*" Estudiante
+GestorDocentes "1" o-- "*" Docente
+
+' ---------------- ASOCIACIÓN gestor - cursos/matrículas
+GestorCursos "1" --> "*" Curso
+GestorCursos "1" --> "*" Matricula
+
+' ---------------- Patrón repositorio (dependencias)
+GestorEstudiantes ..> EstudianteRepositorio : usa
+GestorDocentes ..> DocenteRepositorio : usa
+GestorCursos ..> CursoRepositorio : usa
+GestorCursos ..> MatriculaRepositorio : usa
+@enduml
