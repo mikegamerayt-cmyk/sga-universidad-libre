@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Entornos virtuales
+venv/
+.venv/
+env/
+
+# Pruebas y herramientas
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Credenciales: NUNCA se suben a GitHub
+.env
+*.env
+config_local.py
+
+# Editores / sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Entregable comprimido (se entrega aparte, no va en el repo)
+*.zip
